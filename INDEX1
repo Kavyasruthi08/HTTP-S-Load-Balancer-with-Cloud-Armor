@@ -1,0 +1,160 @@
+🌐 HTTP(S) Load Balancer with Cloud Armor
+🎯 Objective
+To:
+1.	Create an HTTP Load Balancer 
+2.	Use a Managed Instance Group (MIG) as backend 
+3.	Add Cloud Armor security policy to protect it 
+All using Google Cloud
+________________________________________
+🧠 Key Concepts (Very Simple)
+•	Load Balancer → Distributes traffic across multiple VMs 
+•	Backend → Your VM group (MIG) 
+•	Frontend → Public IP users access 
+•	Cloud Armor → Security layer (blocks unwanted traffic) 
+________________________________________
+🏗️ OVERVIEW OF STEPS
+You will:
+1.	Create Instance Template 
+2.	Create Managed Instance Group 
+3.	Create Load Balancer 
+4.	Create Cloud Armor policy 
+5.	Attach security policy 
+________________________________________
+🚀 COMPLETE STEP-BY-STEP GUIDE
+________________________________________
+✅ Step 1: Create Instance Template
+1.	Go to:
+Compute Engine → Instance Templates 
+2.	Click:
+👉 Create Instance Template 
+________________________________________
+🔹 Fill Details
+Field	Value
+Name	lb-template
+Machine Type	e2-micro
+________________________________________
+🔹 Allow HTTP Traffic
+✔️ Check:
+•	✅ Allow HTTP traffic 
+________________________________________
+🔹 Add Startup Script
+Go to:
+👉 Advanced options → Management
+Paste:
+#! /bin/bash
+apt-get update
+apt-get install -y apache2
+systemctl start apache2
+echo "Hello from Load Balancer" > /var/www/html/index.html
+👉 Click Create
+________________________________________
+🏗️ Step 2: Create Managed Instance Group (MIG)
+1.	Go to:
+Compute Engine → Instance Groups 
+2.	Click:
+👉 Create Instance Group 
+________________________________________
+🔹 Configure
+Field	Value
+Name	lb-mig
+Location	Multiple zones
+Region	us-central1
+Template	lb-template
+Autoscaling	OFF (or optional ON)
+👉 Click Create
+________________________________________
+🌐 Step 3: Create HTTP Load Balancer
+________________________________________
+Go to:
+👉 Network Services → Load Balancing
+Click:
+👉 Create Load Balancer
+________________________________________
+🔹 Choose Type
+Select:
+👉 HTTP(S) Load Balancing
+Click:
+👉 Start Configuration
+________________________________________
+🔹 Backend Configuration
+1.	Click:
+👉 Backend configuration → Create backend service 
+________________________________________
+Fill:
+Field	Value
+Name	backend-service
+Backend type	Instance group
+Instance group	lb-mig
+Port	80
+👉 Click Done
+________________________________________
+🔹 Health Check
+Click:
+👉 Create Health Check
+Field	Value
+Name	http-health-check
+Protocol	HTTP
+Port	80
+👉 Save
+________________________________________
+🔹 Frontend Configuration
+Field	Value
+Protocol	HTTP
+IP	Ephemeral
+________________________________________
+👉 Click Create
+⏳ Wait 3–5 minutes
+________________________________________
+🌍 Step 4: Test Load Balancer
+1.	Copy External IP 
+2.	Open in browser 
+🎉 You should see:
+Hello from Load Balancer
+________________________________________
+🛡️ Step 5: Create Cloud Armor Policy
+________________________________________
+Go to:
+👉 Security → Cloud Armor
+Click:
+👉 Create Policy
+________________________________________
+🔹 Configure Policy
+Field	Value
+Name	security-policy
+Default action	Allow
+________________________________________
+👉 Click Create
+________________________________________
+🔒 Step 6: Add Security Rule
+________________________________________
+Click your policy → Add Rule
+________________________________________
+🔹 Example Rule (Block IP)
+Field	Value
+Condition	IP address
+IP Range	1.2.3.4/32 (example)
+Action	Deny
+👉 Save
+________________________________________
+🔗 Step 7: Attach Cloud Armor to Backend
+________________________________________
+1.	Go to:
+Load Balancing 
+2.	Click:
+👉 Your Load Balancer 
+3.	Edit:
+👉 Backend configuration 
+________________________________________
+🔹 Attach Policy
+Field	Value
+Security Policy	security-policy
+👉 Save
+________________________________________
+🎉 DONE!
+________________________________________
+🔍 What You Achieved
+•	✅ Load Balancer created 
+•	✅ Traffic distributed across VMs 
+•	✅ Cloud Armor policy applied 
+•	✅ Protected backend services 
+
